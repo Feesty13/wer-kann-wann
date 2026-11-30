@@ -19,4 +19,11 @@
 // Diese Werte sind keine Passwörter. Geschützt werden die Daten durch
 // die Regeln in firestore.rules.
 
-export const firebaseConfig = null;
+export const firebaseConfig = {
+  apiKey: "AIzaSyABxvRhPHaJk6R4Rwies568mA-c3c-fFcM",
+  authDomain: "wer-kann-wann-47951.firebaseapp.com",
+  projectId: "wer-kann-wann-47951",
+  storageBucket: "wer-kann-wann-47951.firebasestorage.app",
+  messagingSenderId: "839065977677",
+  appId: "1:839065977677:web:6eddc6c12c471856e92d04",
+};
