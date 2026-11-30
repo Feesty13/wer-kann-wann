@@ -5,41 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wer kann wann</title>
 <meta name="description" content="Aushilfen tragen ein, wann sie nicht können. Der Dienstplan wird mit einem Blick auf die Woche gemacht.">
-<meta name="theme-color" content="#1f6b4f">
+<meta name="theme-color" content="#14513b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wer kann wann">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: Kopfzeile, Reiter "Woche" (Raster Personen × Mo–Sa), "Meine Termine" (Formular + Liste), "Team" (nur Planer). */
+/* Layout: grüne App-Leiste oben; darunter Reiter (am Handy feste Leiste unten).
+   Woche = Raster Personen × Mo–Sa mit Zeitbalken (6–22 Uhr) und Besetzungsbalken pro Tag. */
 :root {
-  --bg: #f4f6f3;
+  --bg: #f2f5f2;
   --surface: #ffffff;
-  --fg: #1b2420;
-  --muted: #5d6b64;
-  --line: #d8dfda;
-  --accent: #1f6b4f;
+  --surface-2: #e8eee9;
+  --fg: #17211c;
+  --muted: #5b6a62;
+  --line: #d9e1db;
+  --bar: #14513b;
+  --bar-fg: #ffffff;
+  --bar-muted: #b9d6c8;
+  --accent: #1d6b4d;
   --accent-fg: #ffffff;
-  --accent-soft: #e2efe8;
-  --no: #c23b30;
-  --no-soft: #fbe5e2;
-  --pref: #a86a06;
-  --pref-soft: #fcf0d6;
-  --ok: #2f8a5c;
-  --today: #fff7d1;
+  --accent-soft: #dfeee6;
+  --no: #c8372c;
+  --no-soft: #fbe3df;
+  --pref: #b06d00;
+  --pref-soft: #fcefd3;
+  --ok: #2b8a59;
+  --ok-soft: #dcf0e4;
+  --today: #fff6cc;
+  --on-no: #ffffff;
+  --on-pref: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 40, 30, .06), 0 4px 14px rgba(20, 40, 30, .06);
+  --av1: #2f6fb0; --av2: #8a4fb5; --av3: #c0572f; --av4: #2a8a7c; --av5: #b0408a; --av6: #6c7a1f;
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --navh: 0px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121815; --surface: #1a221e; --fg: #e6ece8; --muted: #9aaaa2; --line: #2d3832;
-    --accent: #4fb98a; --accent-fg: #0d1511; --accent-soft: #1d3329;
-    --no: #f07a6e; --no-soft: #3a1f1c; --pref: #e5b04a; --pref-soft: #352a12; --ok: #5cc28c; --today: #2c2a17;
+    --bg: #0f1512; --surface: #18201c; --surface-2: #212b26; --fg: #e5ece8; --muted: #9aaba2; --line: #2b3731;
+    --bar: #0c2b20; --bar-fg: #eaf4ee; --bar-muted: #8fb7a3;
+    --accent: #52bd8d; --accent-fg: #0b1410; --accent-soft: #1b3428;
+    --no: #f27b6f; --no-soft: #3b1f1b; --pref: #e8b04c; --pref-soft: #362a12; --ok: #5cc48f; --ok-soft: #173326; --today: #2a2816; --on-no: #1c0d0b; --on-pref: #1f1606;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
 }
@@ -47,165 +61,259 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
+  margin: 0; min-height: 100vh;
   background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--navh) + 40px);
 }
-.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
-.stack { display: grid; gap: 14px; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; padding-top: 18px; }
+.stack { display: grid; gap: 16px; min-width: 0; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: .01em; }
-h1 { font-size: 2rem; line-height: 1.05; }
-h2 { font-size: 1.35rem; }
-.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
-.who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); }
-.who b { color: var(--fg); font-weight: 600; }
-
-.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: 8px; background: var(--pref-soft); border: 1px solid var(--pref); font-size: .92rem; }
-.banner.info { background: var(--accent-soft); border-color: var(--accent); }
-.banner p { margin: 0; flex: 1 1 260px; }
-
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.tab { appearance: none; border: 0; background: none; font: 600 1rem var(--body); color: var(--muted); padding: 10px 14px; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
-.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
-.tab .badge { display: inline-block; min-width: 1.4em; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--no); color: #fff; font-size: .75rem; line-height: 1.4em; text-align: center; }
+h2 { font-size: 1.4rem; line-height: 1.1; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-button.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .95rem var(--body); padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+/* ---------- app bar ---------- */
+.appbar { background: var(--bar); color: var(--bar-fg); padding-top: env(safe-area-inset-top, 0px); position: sticky; top: 0; z-index: 20; }
+.appbar-in { max-width: 1080px; margin: 0 auto; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.45rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.brand img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.who .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
+.who .role { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bar-muted); }
+.who .meta { display: grid; line-height: 1.15; min-width: 0; }
+.iconbtn { appearance: none; border: 0; background: transparent; color: inherit; width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; }
+.iconbtn:hover { background: rgba(255, 255, 255, .12); }
+.iconbtn svg { width: 20px; height: 20px; }
+
+/* ---------- avatars ---------- */
+.av { --c: var(--av1); width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem; letter-spacing: .02em; }
+.av.sm { width: 28px; height: 28px; font-size: .78rem; }
+.av.c1 { --c: var(--av1); } .av.c2 { --c: var(--av2); } .av.c3 { --c: var(--av3); } .av.c4 { --c: var(--av4); } .av.c5 { --c: var(--av5); } .av.c6 { --c: var(--av6); }
+.appbar .av { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+
+/* ---------- tabs ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 12px; justify-self: start; }
+.tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 .98rem var(--body); padding: 8px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; position: relative; white-space: nowrap; }
+.tab svg { width: 18px; height: 18px; flex: none; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.tab .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--no); color: var(--on-no); font-size: .72rem; line-height: 18px; text-align: center; }
+@media (max-width: 640px) {
+  :root { --navh: 64px; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-radius: 0; padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    background: var(--surface); border-top: 1px solid var(--line); display: flex; gap: 4px; justify-self: stretch; width: auto; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+  .tab { flex: 1 1 0; flex-direction: column; gap: 2px; font-size: .78rem; padding: 6px 4px; }
+  .tab svg { width: 22px; height: 22px; }
+  .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+  .tab .badge { position: absolute; top: 2px; left: calc(50% + 6px); }
+  .who .meta { display: none; }
+  .brand { font-size: 1.3rem; }
+}
+
+/* ---------- buttons, forms ---------- */
+button.btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .95rem var(--body); padding: 9px 15px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 button.btn:hover { border-color: var(--muted); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-button.primary:hover { filter: brightness(1.08); border-color: var(--accent); }
-button.ghost { border-color: transparent; background: none; color: var(--muted); padding: 6px 8px; }
-button.ghost:hover { color: var(--fg); }
+button.primary:hover { filter: brightness(1.07); border-color: var(--accent); }
+button.ghost { border-color: transparent; background: none; color: var(--muted); padding: 7px 9px; }
+button.ghost:hover { color: var(--fg); background: var(--surface-2); border-color: transparent; }
 button.danger { color: var(--no); }
-button.linkish { appearance: none; border: 0; background: none; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+button.round { width: 40px; height: 40px; padding: 0; justify-content: center; font-size: 1.2rem; }
+button.linkish { appearance: none; border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 button:disabled { opacity: .5; cursor: not-allowed; }
-
-.weeknav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.weeknav .kw { font-family: var(--display); font-size: 1.35rem; font-weight: 700; min-width: 4.5ch; }
-.weeknav .range { color: var(--muted); font-variant-numeric: tabular-nums; }
-.weeknav .spacer { flex: 1; }
-
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
-.sw.no { background: var(--no-soft); border: 1.5px solid var(--no); }
-.sw.pref { background: var(--pref-soft); border: 1.5px dashed var(--pref); }
-.sw.free { background: var(--surface); border: 1px solid var(--line); }
-
-.gridbox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; -webkit-overflow-scrolling: touch; }
-table.grid { border-collapse: collapse; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
-.grid th, .grid td { border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); padding: 8px; vertical-align: top; text-align: left; }
-.grid th:first-child, .grid td:first-child { border-left: 0; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 110px; }
-.grid thead th { font-weight: 600; font-size: .85rem; color: var(--muted); }
-.grid thead th .d { display: block; font-family: var(--display); font-size: 1.15rem; color: var(--fg); }
-.grid thead th .count { display: block; font-size: .78rem; font-weight: 500; margin-top: 2px; }
-.grid .isToday { background: var(--today); }
-.grid tr.group td { background: var(--bg); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 5px 8px; }
-.grid tr:last-child td { border-bottom: 0; }
-.pname { font-weight: 600; }
-.pname small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
-.cell { min-height: 38px; display: grid; gap: 4px; }
-.chip { border-radius: 4px; padding: 3px 6px; font-size: .8rem; line-height: 1.25; }
-.chip.no { background: var(--no-soft); color: var(--no); border: 1.5px solid var(--no); }
-.chip.pref { background: var(--pref-soft); color: var(--pref); border: 1.5px dashed var(--pref); }
-.chip b { font-weight: 600; }
-.chip .n { display: block; color: var(--fg); opacity: .8; font-size: .75rem; overflow-wrap: anywhere; }
-.free { color: var(--ok); font-size: .8rem; }
-.days { display: none; gap: 10px; }
-.day { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
-.day.isToday { background: var(--today); }
-.day-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.day-h b { font-family: var(--display); font-size: 1.15rem; }
-.day-h span { font-size: .82rem; color: var(--muted); }
-.day-r { display: flex; gap: 10px; align-items: start; }
-.day-r .who2 { flex: 0 0 34%; font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
-.day-r .cell { flex: 1; min-height: 0; }
-.day .rest { font-size: .82rem; color: var(--ok); }
-@media (max-width: 640px) {
-  .gridbox.wide, .weeklist, .gridhint { display: none; }
-  .days { display: grid; }
-}
-
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
-
-form { display: grid; gap: 14px; }
-.field { display: grid; gap: 5px; min-width: 0; }
-.field > label, .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; box-shadow: var(--shadow); }
+.card-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.lbl, .field > label { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
 input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], select {
-  font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0; min-height: 40px;
+  font: 500 1rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; width: 100%; min-width: 0; min-height: 44px;
 }
-.check { display: flex; gap: 8px; align-items: start; font-size: .92rem; }
-.check input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); }
-.row { display: flex; flex-wrap: wrap; gap: 10px; }
+input:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.check { display: flex; gap: 10px; align-items: start; font-size: .95rem; }
+.check input { margin-top: 2px; width: 19px; height: 19px; accent-color: var(--accent); flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .row > .field { flex: 1 1 140px; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: .9rem; font-weight: 500; background: var(--bg); }
+.seg label { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: .92rem; font-weight: 600; background: var(--bg); color: var(--muted); }
+.seg label:hover { color: var(--fg); }
 .seg input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
-.seg.kind input#k-no:checked + label { background: var(--no); border-color: var(--no); color: #fff; }
-.seg.kind input#k-pref:checked + label { background: var(--pref); border-color: var(--pref); color: #fff; }
-.hint { font-size: .85rem; color: var(--muted); margin: 0; }
-.msg { font-size: .9rem; padding: 8px 10px; border-radius: 6px; background: var(--accent-soft); }
-.msg.err { background: var(--no-soft); color: var(--no); }
+.seg.kind input#k-no:checked + label { background: var(--no); border-color: var(--no); color: var(--on-no); }
+.seg.kind input#k-pref:checked + label { background: var(--pref); border-color: var(--pref); color: var(--on-pref); }
+.preview { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: .95rem; }
+.preview .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--no); flex: none; }
+.preview .dot.pref { background: var(--pref); }
+.hint { font-size: .88rem; color: var(--muted); }
+.msg { font-size: .92rem; padding: 9px 12px; border-radius: 9px; background: var(--accent-soft); }
+.msg.err { background: var(--no-soft); color: var(--no); font-weight: 600; }
 
+/* ---------- banner, status ---------- */
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; border-radius: 12px; background: var(--pref-soft); border: 1px solid var(--pref); font-size: .93rem; }
+.banner.info { background: var(--accent-soft); border-color: var(--accent); }
+.banner p { flex: 1 1 260px; }
+.status { font-size: .9rem; color: var(--muted); }
+.status.warn { color: var(--pref); font-weight: 600; }
+
+/* ---------- week toolbar ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
+.weeknav { display: flex; align-items: center; gap: 8px; }
+.weeknav .kwbox { display: grid; line-height: 1.05; min-width: 9.5ch; text-align: center; }
+.weeknav .kw { font-family: var(--display); font-size: 1.6rem; font-weight: 700; }
+.weeknav .range { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 8px; border-radius: 3px; display: inline-block; }
+.sw.no { background: var(--no); }
+.sw.pref { background: repeating-linear-gradient(135deg, var(--pref) 0 3px, transparent 3px 6px); border: 1px solid var(--pref); }
+.sw.ok { background: var(--ok); }
+.sw.part { background: var(--pref); opacity: .55; }
+
+/* ---------- capacity meter ---------- */
+.meter { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.meter i { display: block; height: 100%; }
+.meter .m-ok { background: var(--ok); }
+.meter .m-part { background: var(--pref); opacity: .55; }
+.meter .m-out { background: var(--no); }
+.cap { font-size: .8rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cap.bad { color: var(--no); }
+
+/* ---------- grid ---------- */
+.gridbox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); -webkit-overflow-scrolling: touch; }
+table.grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.grid col.namecol { width: 170px; }
+.grid th, .grid td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; text-align: left; }
+.grid th + th, .grid td + td { border-left: 1px solid var(--line); }
+.grid th:first-child, .grid td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.grid thead th { background: var(--surface); padding-bottom: 12px; }
+.grid thead .dname { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.grid thead .ddate { font-family: var(--display); font-size: 1.3rem; font-weight: 700; display: block; margin-bottom: 6px; }
+.grid thead .isToday .dname { color: var(--accent); }
+.grid thead .isToday .ddate::after { content: "heute"; font-family: var(--body); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: var(--accent-fg); vertical-align: 4px; }
+.grid td.isToday, .grid th.isToday { background: var(--today); }
+.grid tr.group td { background: var(--bg); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; padding: 6px 10px; }
+.grid tbody tr:last-child td { border-bottom: 0; }
+.grid tbody tr:hover td { background-image: linear-gradient(var(--surface-2), var(--surface-2)); background-blend-mode: multiply; }
+.person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.person .pn { font-weight: 600; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.person .pn small { display: block; font-weight: 500; color: var(--muted); font-size: .76rem; }
+td.out { background: var(--no-soft) !important; }
+.slot { display: grid; gap: 5px; }
+.tl { position: relative; height: 10px; border-radius: 99px; background: var(--ok-soft); overflow: hidden; }
+.tl i { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+.tl i.no { background: var(--no); }
+.tl i.pref { background: repeating-linear-gradient(135deg, var(--pref) 0 4px, var(--pref-soft) 4px 8px); }
+.lab { font-size: .8rem; line-height: 1.25; overflow-wrap: anywhere; }
+.lab b { font-weight: 700; }
+.lab.no b { color: var(--no); }
+.lab.pref b { color: var(--pref); }
+.lab span { color: var(--muted); }
+.outlab { font-weight: 700; color: var(--no); font-size: .85rem; }
+.outlab span { display: block; font-weight: 500; color: var(--fg); opacity: .8; font-size: .8rem; }
+.freelab { font-size: .78rem; color: var(--ok); font-weight: 600; opacity: .8; }
+.scale { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); padding: 0 2px; }
+
+/* ---------- day cards (phone) ---------- */
+.days { display: none; gap: 12px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+.day.isToday { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.day-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.day-h b { font-family: var(--display); font-size: 1.3rem; }
+.day-h .tg { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: 99px; background: var(--accent); color: var(--accent-fg); margin-left: 6px; vertical-align: 3px; }
+.day-r { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.day-r .who2 { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; min-width: 0; }
+.day-r .rgt { display: grid; gap: 4px; min-width: 0; }
+.day .rest { font-size: .85rem; color: var(--ok); font-weight: 600; }
+@media (max-width: 640px) {
+  .gridbox.wide, .weeklist, .legend .tlhint { display: none; }
+  .days { display: grid; }
+}
+
+/* ---------- lists ---------- */
 .list { list-style: none; margin: 0; padding: 0; display: grid; }
-.list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
-.list li:first-child { border-top: 0; }
-.list .bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--no); flex: none; }
-.list .bar.pref { background: var(--pref); }
-.list .bar.person { background: var(--accent); }
-.list .bar.wait { background: var(--pref); }
-.list .txt { flex: 1 1 180px; min-width: 0; }
+.list li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; padding-top: 2px; }
+.list .txt { flex: 1 1 160px; min-width: 0; }
 .list .when { font-weight: 600; font-variant-numeric: tabular-nums; }
-.list .meta { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
-.actions { display: flex; gap: 6px; align-items: center; font-size: .85rem; flex-wrap: wrap; justify-content: end; }
-.tag { display: inline-block; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: 2px; }
+.list .meta { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
+.list .meta .k-no { color: var(--no); font-weight: 600; }
+.list .meta .k-pref { color: var(--pref); font-weight: 600; }
+.datebox { width: 52px; flex: none; border-radius: 10px; overflow: hidden; text-align: center; background: var(--surface-2); line-height: 1; font-variant-numeric: tabular-nums; }
+.datebox .dw { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .08em; padding: 4px 0 3px; background: var(--no); color: var(--on-no); }
+.datebox.pref .dw { background: var(--pref); color: var(--on-pref); }
+.datebox .dd { display: block; font-family: var(--display); font-size: 1.45rem; font-weight: 700; padding: 4px 0 1px; }
+.datebox .dm { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .06em; color: var(--muted); padding-bottom: 5px; text-transform: uppercase; }
+.actions { display: flex; gap: 6px; align-items: center; font-size: .88rem; flex-wrap: wrap; justify-content: end; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: 2px; }
+.sect { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 
-.empty { text-align: left; padding: 22px 16px; color: var(--muted); display: grid; gap: 10px; justify-items: start; }
-.empty strong { color: var(--fg); font-size: 1.05rem; }
-.status { font-size: .88rem; color: var(--muted); }
-.status.warn { color: var(--pref); }
-.narrow { max-width: 460px; width: 100%; }
-footer { color: var(--muted); font-size: .8rem; }
+/* ---------- empty, auth ---------- */
+.empty { padding: 26px 18px; color: var(--muted); display: grid; gap: 10px; justify-items: start; }
+.empty strong { color: var(--fg); font-size: 1.1rem; font-family: var(--display); }
+.narrow { max-width: 460px; width: 100%; justify-self: center; }
+.authwrap { display: grid; gap: 22px; justify-items: center; padding-top: 12px; }
+.hero { text-align: center; display: grid; gap: 8px; justify-items: center; max-width: 520px; }
+.hero h1 { font-size: 2.4rem; line-height: 1; }
+.hero p { color: var(--muted); font-size: 1.02rem; }
+.steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.steps span { font-size: .85rem; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+footer { color: var(--muted); font-size: .8rem; text-align: center; }
+
+/* ---------- toast ---------- */
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--navh) + 18px); z-index: 40;
+  background: var(--fg); color: var(--bg); padding: 11px 16px; border-radius: 11px; font-weight: 600; font-size: .95rem; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: min(92vw, 460px); display: flex; gap: 8px; align-items: center; }
+.toast svg { width: 18px; height: 18px; flex: none; color: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: pop .22s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .tab, button.btn { transition: background .15s, color .15s, border-color .15s; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Wer kann wann</h1>
-      <p class="sub">Tragt hier ein, wann ihr nicht arbeiten könnt. Der Dienstplan wird dann mit einem Blick auf die Woche gemacht, ohne WhatsApp-Verlauf und Zettel.</p>
-    </div>
+<header class="appbar">
+  <div class="appbar-in gutter">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><span>Wer kann wann</span></div>
     <div class="who" id="who"></div>
-  </header>
+  </div>
+</header>
 
+<div class="wrap gutter">
   <div id="banner"></div>
   <div id="statusline" class="status" role="status" hidden></div>
 
   <nav class="tabs" role="tablist" id="tabs" hidden>
-    <button class="tab" role="tab" id="tab-week" data-tab="week">Wochenübersicht</button>
-    <button class="tab" role="tab" id="tab-mine" data-tab="mine">Meine Termine</button>
-    <button class="tab" role="tab" id="tab-team" data-tab="team" hidden>Team</button>
+    <button class="tab" role="tab" id="tab-week" data-tab="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg>
+      <span>Woche</span></button>
+    <button class="tab" role="tab" id="tab-mine" data-tab="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>
+      <span>Meine Termine</span></button>
+    <button class="tab" role="tab" id="tab-team" data-tab="team" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.6c2.8 0 4.9 1.4 5.5 4.4"/></svg>
+      <span>Team</span><span class="badge" id="teambadge" hidden></span></button>
   </nav>
 
   <main id="main" class="stack"></main>
   <footer id="footer"></footer>
 </div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script type="module">
 import { firebaseConfig } from "./config.js";
 
 const DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const DAYS_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 const ROLES = ["Aushilfe", "Teilzeit", "Vollzeit", "Azubi"];
 const LIVE = !!(firebaseConfig && firebaseConfig.apiKey);
+const DAY_START = 6, DAY_END = 22; // Zeitbalken: 6 bis 22 Uhr
+const ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>';
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -225,11 +333,18 @@ function deS(s, y) { return de(parse(s), y); }
 function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 const todayStr = () => ymd(new Date());
+const fullDay = it => !it.start && !it.end;
 function timeLabel(it) {
-  if (!it.start && !it.end) return "ganztags";
+  if (fullDay(it)) return "ganztags";
   if (it.start && it.end) return it.start + "–" + it.end + " Uhr";
   if (it.start) return "ab " + it.start + " Uhr";
   return "bis " + it.end + " Uhr";
+}
+function shortTime(it) {
+  if (fullDay(it)) return "ganztags";
+  if (it.start && it.end) return it.start + "–" + it.end;
+  if (it.start) return "ab " + it.start;
+  return "bis " + it.end;
 }
 function clean(it) {
   if (!it || typeof it !== "object") return null;
@@ -250,8 +365,8 @@ function hits(it, ds) {
   return parse(ds).getDay() === it.weekday && it.from <= ds && (!it.until || ds <= it.until);
 }
 function describe(it) {
-  if (it.type === "weekly") return "jeden " + DAYS_LONG[it.weekday] + (it.until ? " bis " + deS(it.until, true) : " (ab " + deS(it.from, true) + ")");
-  if (it.from === it.to) return DAYS[parse(it.from).getDay()] + ", " + deS(it.from, true);
+  if (it.type === "weekly") return "jeden " + DAYS_LONG[it.weekday] + (it.until ? " bis " + deS(it.until, true) : "");
+  if (it.from === it.to) return DAYS_LONG[parse(it.from).getDay()] + ", " + deS(it.from, true);
   return DAYS[parse(it.from).getDay()] + " " + deS(it.from, false) + " – " + DAYS[parse(it.to).getDay()] + " " + deS(it.to, true);
 }
 function pruneList(items) {
@@ -268,6 +383,28 @@ function staffBody(d, patch) {
     plannerOnly: d.plannerOnly === true,
   };
   return { ...base, ...patch, updatedAt: new Date().toISOString() };
+}
+function initials(name) {
+  const parts = String(name || "?").replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean);
+  return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+function avatar(id, name, cls) {
+  let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return '<span class="av c' + (h % 6 + 1) + (cls ? " " + cls : "") + '" aria-hidden="true">' + esc(initials(name)) + "</span>";
+}
+function mins(t) { const [h, m] = t.split(":").map(Number); return h * 60 + m; }
+function segStyle(it) {
+  const lo = DAY_START * 60, hi = DAY_END * 60;
+  const s = Math.max(lo, Math.min(hi, it.start ? mins(it.start) : lo));
+  const e = Math.max(lo, Math.min(hi, it.end ? mins(it.end) : hi));
+  const l = (s - lo) / (hi - lo) * 100, w = Math.max(4, (e - s) / (hi - lo) * 100);
+  return "left:" + l.toFixed(1) + "%;width:" + Math.min(100 - l, w).toFixed(1) + "%";
+}
+function dayStatus(items) {
+  // out = kann ganztags nicht, part = kann nur teilweise, ok = kann (Wünsche zählen nicht als Ausfall)
+  if (items.some(it => it.kind === "no" && fullDay(it))) return "out";
+  if (items.some(it => it.kind === "no")) return "part";
+  return "ok";
 }
 
 /* ================= backends ================= */
@@ -380,26 +517,37 @@ function people({ all = false } = {}) {
 }
 const pendingPeople = () => people({ all: true }).filter(p => p.raw.approved !== true);
 
+let toastTimer = null;
+function toast(text) {
+  const el = $("toast");
+  el.innerHTML = ICON_OK + "<span></span>";
+  el.querySelector("span").textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
 /* ================= render ================= */
 function render() {
   renderWho(); renderBanner(); renderStatus();
   const signedIn = S.auth === "in";
   const showTabs = signedIn && registered() && !S.editingName;
   $("tabs").hidden = !showTabs;
+  document.documentElement.style.setProperty("--navh", showTabs && matchMedia("(max-width: 640px)").matches ? "64px" : "0px");
   $("tab-team").hidden = !isAdmin();
   if (S.tab === "team" && !isAdmin()) S.tab = "week";
   const pend = isAdmin() ? pendingPeople().length : 0;
-  $("tab-team").innerHTML = "Team" + (pend ? '<span class="badge">' + pend + "</span>" : "");
+  $("teambadge").hidden = !pend; $("teambadge").textContent = pend;
   for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-selected", String(t.dataset.tab === S.tab));
 
   const main = $("main");
   const keep = S.resetForm ? null : grabForm(main);
   S.resetForm = false;
   let h;
-  if (S.fatal) h = '<div class="panel"><h2>Die Seite konnte nicht starten</h2><p class="hint">' + esc(S.fatal) + "</p></div>";
-  else if (S.auth === "loading") h = '<div class="panel"><p class="hint">Lade …</p></div>';
+  if (S.fatal) h = '<div class="card narrow"><h2>Die Seite konnte nicht starten</h2><p class="hint">' + esc(S.fatal) + "</p></div>";
+  else if (S.auth === "loading") h = '<div class="card narrow"><p class="hint">Lade …</p></div>';
   else if (S.auth === "out") h = authView();
-  else if (!S.ownLoaded) h = '<div class="panel"><p class="hint">Lade dein Profil …</p></div>';
+  else if (!S.ownLoaded) h = '<div class="card narrow"><p class="hint">Lade dein Profil …</p></div>';
   else if (!registered() || S.editingName) h = onboardView();
   else if (S.tab === "mine") h = mineView();
   else if (S.tab === "team") h = teamView();
@@ -409,6 +557,7 @@ function render() {
   if (keep) putForm(main, keep);
   $("footer").textContent = S.B && S.B.demo ? "Demo-Version · Beispieldaten · nichts wird an einen Server geschickt" : "";
 }
+addEventListener("resize", () => { const show = !$("tabs").hidden && matchMedia("(max-width: 640px)").matches; document.documentElement.style.setProperty("--navh", show ? "64px" : "0px"); });
 
 function grabForm(root) {
   const vals = {};
@@ -430,9 +579,10 @@ function renderWho() {
   const el = $("who");
   if (S.auth !== "in") { el.innerHTML = ""; return; }
   let h = "";
-  if (registered()) h += "Angemeldet als <b>" + esc(S.own.name) + "</b>" + (isAdmin() ? '<span class="tag">Planer</span>' : "");
-  else if (S.email) h += "Angemeldet als <b>" + esc(S.email) + "</b>";
-  if (S.B && !S.B.demo) h += ' <button class="btn ghost" data-act="signout">Abmelden</button>';
+  if (registered()) {
+    h += '<div class="meta"><span class="nm">' + esc(S.own.name) + '</span><span class="role">' + (isAdmin() ? "Planer" : esc(S.own.role || "Aushilfe")) + "</span></div>" + avatar(S.uid, S.own.name);
+  } else if (S.email) h += '<div class="meta"><span class="nm">' + esc(S.email) + "</span></div>";
+  if (S.B && !S.B.demo) h += '<button class="iconbtn" data-act="signout" title="Abmelden" aria-label="Abmelden">' + ICON_OUT + "</button>";
   el.innerHTML = h;
   bind(el);
 }
@@ -442,20 +592,20 @@ function renderBanner() {
   let h = "";
   if (S.B && S.B.demo) {
     h = '<div class="banner"><p><b>Demo mit Beispieldaten.</b> Probier alles aus: Termine eintragen, Wochen blättern, im Reiter „Team“ jemanden freischalten. Was du hier änderst, bleibt nur in diesem Browser.</p>' +
-      '<button class="btn" data-act="demo-reset">Beispieldaten zurücksetzen</button></div>';
+      '<button class="btn" data-act="demo-reset">Zurücksetzen</button></div>';
   } else if (S.auth === "in" && S.rolesLoaded && !S.roles && registered()) {
     h = '<div class="banner info"><p><b>Noch kein Planer festgelegt.</b> Wer diese Seite eingerichtet hat, macht sich hier einmalig zum Planer. Danach kann er andere freischalten und weitere Planer ernennen.</p>' +
       '<button class="btn primary" data-act="claim">Ich bin der Planer</button></div>';
   }
   el.innerHTML = h;
+  el.hidden = !h;
   bind(el);
 }
 
 function renderStatus() {
   const el = $("statusline");
-  el.className = "status";
+  el.className = "status" + (S.statusWarn ? " warn" : "");
   el.textContent = S.status || "";
-  if (S.statusWarn) el.className = "status warn";
   el.hidden = !S.status;
 }
 
@@ -464,21 +614,26 @@ function authView() {
   const reg = S.authMode === "register";
   const reset = S.authMode === "reset";
   const msg = S.authMsg ? '<div class="msg' + (S.authMsg.err ? " err" : "") + '" role="status">' + esc(S.authMsg.text) + "</div>" : "";
+  const hero = '<div class="hero"><h1>Alle Termine an einem Ort</h1><p>Tragt hier ein, wann ihr nicht arbeiten könnt. Der Dienstplan wird dann mit einem Blick auf die Woche gemacht, ohne WhatsApp-Verlauf und Zettel.</p>' +
+    '<div class="steps"><span>1 · Registrieren</span><span>2 · Freischalten lassen</span><span>3 · Termine eintragen</span></div></div>';
+  let card;
   if (reset) {
-    return '<div class="panel narrow"><h2>Passwort zurücksetzen</h2>' + msg +
+    card = '<div class="card narrow"><h2>Passwort zurücksetzen</h2>' + msg +
       '<form id="authform" data-form="reset"><div class="field"><label for="a-email">E-Mail</label><input type="email" id="a-email" autocomplete="email" required></div>' +
       '<div class="row"><button class="btn primary" type="submit">Link schicken</button><button class="btn ghost" type="button" data-act="mode-login">Zurück zur Anmeldung</button></div></form></div>';
+  } else {
+    card = '<div class="card narrow"><h2>' + (reg ? "Neu registrieren" : "Anmelden") + "</h2>" +
+      '<p class="hint">' + (reg ? "Nach der Registrierung schaltet dich der Planer frei. Deine eigenen Termine kannst du sofort eintragen." : "Melde dich mit der E-Mail-Adresse an, mit der du dich registriert hast.") + "</p>" + msg +
+      '<form id="authform" data-form="' + (reg ? "register" : "login") + '">' +
+      '<div class="field"><label for="a-email">E-Mail</label><input type="email" id="a-email" autocomplete="email" required></div>' +
+      '<div class="field"><label for="a-pw">Passwort' + (reg ? " (mind. 6 Zeichen)" : "") + '</label><input type="password" id="a-pw" autocomplete="' + (reg ? "new-password" : "current-password") + '" required minlength="6"></div>' +
+      '<button class="btn primary" type="submit" style="justify-content:center"' + (S.saving ? " disabled" : "") + ">" + (reg ? "Registrieren" : "Anmelden") + "</button>" +
+      "</form>" +
+      '<p class="hint">' + (reg
+        ? 'Schon registriert? <button class="linkish" data-act="mode-login">Anmelden</button>'
+        : 'Neu hier? <button class="linkish" data-act="mode-register">Registrieren</button> · <button class="linkish" data-act="mode-reset">Passwort vergessen?</button>') + "</p></div>";
   }
-  return '<div class="panel narrow"><h2>' + (reg ? "Neu registrieren" : "Anmelden") + "</h2>" +
-    '<p class="hint">' + (reg ? "Nach der Registrierung schaltet dich der Planer frei. Deine eigenen Termine kannst du sofort eintragen." : "Melde dich mit der E-Mail-Adresse an, mit der du dich registriert hast.") + "</p>" + msg +
-    '<form id="authform" data-form="' + (reg ? "register" : "login") + '">' +
-    '<div class="field"><label for="a-email">E-Mail</label><input type="email" id="a-email" autocomplete="email" required></div>' +
-    '<div class="field"><label for="a-pw">Passwort' + (reg ? " (mind. 6 Zeichen)" : "") + '</label><input type="password" id="a-pw" autocomplete="' + (reg ? "new-password" : "current-password") + '" required minlength="6"></div>' +
-    '<div class="row"><button class="btn primary" type="submit"' + (S.saving ? " disabled" : "") + ">" + (reg ? "Registrieren" : "Anmelden") + "</button></div>" +
-    "</form>" +
-    '<p class="hint">' + (reg
-      ? 'Schon registriert? <button class="linkish" data-act="mode-login">Anmelden</button>'
-      : 'Neu hier? <button class="linkish" data-act="mode-register">Registrieren</button> · <button class="linkish" data-act="mode-reset">Passwort vergessen?</button>') + "</p></div>";
+  return '<div class="authwrap">' + hero + card + "</div>";
 }
 
 /* ----- onboarding ----- */
@@ -487,7 +642,7 @@ function onboardView() {
   const cur = typeof d.name === "string" ? d.name : "";
   const role = ROLES.includes(d.role) ? d.role : "Aushilfe";
   const msg = S.formMsg && S.formMsg.err ? '<div class="msg err">' + esc(S.formMsg.text) + "</div>" : "";
-  return '<div class="panel narrow"><h2>' + (registered() ? "Profil ändern" : "Wer bist du?") + "</h2>" +
+  return '<div class="card narrow"><h2>' + (registered() ? "Profil ändern" : "Wer bist du?") + "</h2>" +
     '<p class="hint">Dein Name erscheint in der Wochenübersicht.' + (registered() ? "" : " Das machst du nur einmal.") + "</p>" + msg +
     '<form id="nameform"><div class="row">' +
     '<div class="field"><label for="nm">Name, wie ihn der Chef kennt</label><input type="text" id="nm" maxlength="40" value="' + esc(cur) + '" placeholder="z. B. Samuel" autocomplete="given-name"></div>' +
@@ -498,79 +653,98 @@ function onboardView() {
 }
 
 /* ----- week ----- */
+function cellHtml(its) {
+  if (!its.length) return '<span class="freelab">frei</span>';
+  const st = dayStatus(its);
+  if (st === "out") {
+    const n = its.find(it => it.kind === "no" && fullDay(it));
+    return '<div class="outlab">Kann nicht' + (n.note ? "<span>" + esc(n.note) + "</span>" : "") + (n.type === "weekly" ? "<span>jede Woche</span>" : "") + "</div>";
+  }
+  const sorted = its.slice().sort((a, b) => (a.start || "00:00").localeCompare(b.start || "00:00"));
+  return '<div class="slot"><div class="tl">' + sorted.map(it => '<i class="' + it.kind + '" style="' + segStyle(it) + '"></i>').join("") + "</div>" +
+    sorted.map(it => '<div class="lab ' + it.kind + '"><b>' + esc(shortTime(it)) + "</b>" + (it.note ? " <span>" + esc(it.note) + "</span>" : "") + (it.type === "weekly" ? " <span>↻</span>" : "") + "</div>").join("") + "</div>";
+}
+function meterHtml(c, total) {
+  if (!total) return "";
+  const w = n => (n / total * 100).toFixed(1) + "%";
+  return '<div class="meter" role="img" aria-label="' + c.ok + " frei, " + c.part + " teilweise, " + c.out + ' nicht da">' +
+    (c.ok ? '<i class="m-ok" style="width:' + w(c.ok) + '"></i>' : "") + (c.part ? '<i class="m-part" style="width:' + w(c.part) + '"></i>' : "") + (c.out ? '<i class="m-out" style="width:' + w(c.out) + '"></i>' : "") + "</div>";
+}
+function capText(c, total) {
+  const da = total - c.out;
+  return '<span class="cap' + (da === 0 || da < Math.ceil(total / 2) ? " bad" : "") + '">' + da + " von " + total + " da" + (c.part ? " · " + c.part + " teilw." : "") + "</span>";
+}
+
 function weekView() {
   if (!approved()) {
-    return '<div class="panel"><h2>Warte auf Freischaltung</h2><p class="hint">Der Planer muss dich einmal freischalten. Danach siehst du hier die ganze Woche. Deine eigenen Termine kannst du schon unter „Meine Termine“ eintragen.</p></div>';
+    return '<div class="card narrow"><h2>Warte auf Freischaltung</h2><p class="hint">Der Planer muss dich einmal freischalten. Danach siehst du hier die ganze Woche. Deine eigenen Termine kannst du schon unter „Meine Termine“ eintragen.</p><div><button class="btn primary" data-act="tab-mine">Termine eintragen</button></div></div>';
   }
   const mon = S.week;
   const days = [0, 1, 2, 3, 4, 5].map(i => addDays(mon, i));
   const ps = people();
   const today = todayStr();
-  let h = '<div class="weeknav">' +
-    '<button class="btn" data-act="prev" aria-label="Vorige Woche">‹</button>' +
-    '<span class="kw">KW ' + isoWeek(mon) + "</span>" +
-    '<button class="btn" data-act="next" aria-label="Nächste Woche">›</button>' +
-    '<span class="range">' + de(days[0], false) + " – " + de(days[5], true) + "</span>" +
-    '<span class="spacer"></span>' +
-    (ymd(mon) !== ymd(mondayOf(new Date())) ? '<button class="btn ghost" data-act="thisweek">Diese Woche</button>' : "") +
+  const isThis = ymd(mon) === ymd(mondayOf(new Date()));
+  let h = '<div class="toolbar"><div class="weeknav">' +
+    '<button class="btn round" data-act="prev" aria-label="Vorige Woche">‹</button>' +
+    '<div class="kwbox"><span class="kw">KW ' + isoWeek(mon) + '</span><span class="range">' + de(days[0], false) + " – " + de(days[5], true) + "</span></div>" +
+    '<button class="btn round" data-act="next" aria-label="Nächste Woche">›</button>' +
+    (isThis ? "" : '<button class="btn ghost" data-act="thisweek">Heute</button>') +
     "</div>" +
-    '<div class="legend"><span><i class="sw no"></i>kann nicht</span><span><i class="sw pref"></i>lieber nicht (Wunsch)</span><span><i class="sw free"></i>verfügbar</span></div>';
+    '<div class="legend"><span><i class="sw no"></i>kann nicht</span><span><i class="sw pref"></i>lieber nicht</span><span><i class="sw ok"></i>frei</span><span class="tlhint">Balken = 6 bis 22 Uhr</span></div></div>';
 
   if (!S.allLoaded) return h + '<div class="gridbox"><div class="empty"><strong>Lade Einträge …</strong></div></div>';
   if (!ps.length) {
     return h + '<div class="gridbox"><div class="empty"><strong>Noch niemand eingetragen</strong>' +
-      "<span>Hier erscheint für jede Person eine Zeile mit Montag bis Samstag. Rote Felder zeigen, wann jemand nicht kann, gelbe sind Wünsche.</span>" +
+      "<span>Hier erscheint für jede Person eine Zeile mit Montag bis Samstag. Rot heißt: kann nicht. Gelb gestreift ist ein Wunsch.</span>" +
       '<button class="btn primary" data-act="tab-mine">Ersten Termin eintragen</button></div></div>';
   }
-  h += '<div class="gridbox wide"><table class="grid"><thead><tr><th>Name</th>';
-  for (const d of days) {
+  const info = days.map(d => {
     const ds = ymd(d);
-    const blocked = ps.filter(p => p.items.some(it => it.kind === "no" && hits(it, ds) && !it.start && !it.end)).length;
-    const avail = ps.length - blocked;
-    h += '<th class="' + (ds === today ? "isToday" : "") + '">' + DAYS[d.getDay()] + '<span class="d">' + de(d, false) + "</span>" +
-      '<span class="count" style="color:' + (avail === 0 ? "var(--no)" : "var(--muted)") + '">' + avail + " von " + ps.length + " da</span></th>";
+    const per = ps.map(p => ({ p, its: p.items.filter(it => hits(it, ds)) }));
+    const c = { ok: 0, part: 0, out: 0 };
+    per.forEach(x => c[dayStatus(x.its)]++);
+    return { d, ds, per, c, isToday: ds === today };
+  });
+
+  // desktop grid
+  h += '<div class="gridbox wide"><table class="grid"><colgroup><col class="namecol">' + days.map(() => "<col>").join("") + "</colgroup><thead><tr><th></th>";
+  for (const x of info) {
+    h += '<th class="' + (x.isToday ? "isToday" : "") + '"><span class="dname">' + DAYS_LONG[x.d.getDay()] + '</span><span class="ddate">' + de(x.d, false) + "</span>" +
+      meterHtml(x.c, ps.length) + '<div style="margin-top:5px">' + capText(x.c, ps.length) + "</div></th>";
   }
   h += "</tr></thead><tbody>";
   const roles = [...new Set(ps.map(p => p.role))];
   for (const r of roles) {
     if (roles.length > 1) h += '<tr class="group"><td colspan="7">' + esc(r) + "</td></tr>";
     for (const p of ps.filter(x => x.role === r)) {
-      h += '<tr><td class="pname">' + esc(p.name) + (p.id === S.uid ? "<small>du</small>" : "") + "</td>";
-      for (const d of days) {
-        const ds = ymd(d);
-        const its = p.items.filter(it => hits(it, ds)).sort((a, b) => (a.kind === "no" ? 0 : 1) - (b.kind === "no" ? 0 : 1) || (a.start || "").localeCompare(b.start || ""));
-        h += '<td class="' + (ds === today ? "isToday" : "") + '"><div class="cell">';
-        if (!its.length) h += '<span class="free" aria-label="verfügbar">✓</span>';
-        for (const it of its) {
-          h += '<div class="chip ' + it.kind + '" title="' + esc((it.kind === "no" ? "Kann nicht" : "Lieber nicht") + ", " + timeLabel(it) + (it.note ? " – " + it.note : "")) + '"><b>' + esc(timeLabel(it)) + "</b>" +
-            (it.type === "weekly" ? " ↻" : "") + (it.note ? '<span class="n">' + esc(it.note) + "</span>" : "") + "</div>";
-        }
-        h += "</div></td>";
+      h += '<tr><td><div class="person">' + avatar(p.id, p.name, "sm") + '<span class="pn">' + esc(p.name) + (p.id === S.uid ? "<small>du</small>" : "") + "</span></div></td>";
+      for (const x of info) {
+        const its = x.per.find(y => y.p.id === p.id).its;
+        const out = dayStatus(its) === "out";
+        h += '<td class="' + (x.isToday ? "isToday " : "") + (out ? "out" : "") + '">' + cellHtml(its) + "</td>";
       }
       h += "</tr>";
     }
   }
   h += "</tbody></table></div>";
-  // phone layout: one card per day
-  h += '<div class="days">' + days.map(d => {
-    const ds = ymd(d);
-    const rowsD = ps.map(p => ({ p, its: p.items.filter(it => hits(it, ds)) })).filter(x => x.its.length);
-    const blocked = rowsD.filter(x => x.its.some(it => it.kind === "no" && !it.start && !it.end)).length;
-    const avail = ps.length - blocked;
-    return '<div class="day' + (ds === today ? " isToday" : "") + '"><div class="day-h"><b>' + DAYS_LONG[d.getDay()] + " " + de(d, false) + "</b>" +
-      '<span style="color:' + (avail === 0 ? "var(--no)" : "var(--muted)") + '">' + avail + " von " + ps.length + " da</span></div>" +
-      rowsD.map(x => '<div class="day-r"><span class="who2">' + esc(x.p.name) + '</span><div class="cell">' + x.its.map(it =>
-        '<div class="chip ' + it.kind + '"><b>' + esc(timeLabel(it)) + "</b>" + (it.type === "weekly" ? " ↻" : "") + (it.note ? '<span class="n">' + esc(it.note) + "</span>" : "") + "</div>").join("") + "</div></div>").join("") +
-      '<span class="rest">' + (rowsD.length ? (rowsD.length < ps.length ? "✓ Alle anderen können" : "") : "✓ Alle können") + "</span></div>";
+
+  // phone: one card per day
+  h += '<div class="days">' + info.map(x => {
+    const rows = x.per.filter(y => y.its.length);
+    return '<div class="day' + (x.isToday ? " isToday" : "") + '"><div class="day-h"><b>' + DAYS_LONG[x.d.getDay()] + " " + de(x.d, false) + (x.isToday ? '<span class="tg">heute</span>' : "") + "</b>" + capText(x.c, ps.length) + "</div>" +
+      meterHtml(x.c, ps.length) +
+      rows.map(y => '<div class="day-r"><span class="who2">' + avatar(y.p.id, y.p.name, "sm") + esc(y.p.name) + '</span><div class="rgt">' + cellHtml(y.its) + "</div></div>").join("") +
+      '<span class="rest">' + (rows.length ? (rows.length < ps.length ? "✓ Alle anderen können" : "") : "✓ Alle können") + "</span></div>";
   }).join("") + "</div>";
-  h += '<p class="hint gridhint">„X von Y da“ zählt alle, die an dem Tag nicht ganztags gesperrt sind. ↻ = wiederholt sich jede Woche.</p>';
+
+  // list of this week's entries (desktop)
   const rows = [];
   for (const p of ps) for (const it of p.items) {
     const hd = days.filter(d => hits(it, ymd(d)));
     if (hd.length) rows.push({ p, it, first: ymd(hd[0]) });
   }
   rows.sort((a, b) => a.first.localeCompare(b.first) || a.p.name.localeCompare(b.p.name, "de"));
-  if (rows.length) h += '<div class="panel weeklist"><h2>Alle Einträge dieser Woche</h2><ul class="list">' + rows.map(r => entryLi(r.p, r.it, true)).join("") + "</ul></div>";
+  if (rows.length) h += '<div class="card weeklist"><div class="card-h"><h2>Einträge dieser Woche</h2><span class="hint">' + rows.length + " Einträge</span></div><ul class=\"list\">" + rows.map(r => entryLi(r.p, r.it, true, r.first)).join("") + "</ul></div>";
   return h;
 }
 
@@ -580,13 +754,18 @@ function confirmBox(key, label, yes) {
     ? '<span class="actions">' + label + ' <button class="btn danger" data-act="do" data-key="' + esc(key) + '">' + yes + '</button><button class="btn ghost" data-act="cancel">Abbrechen</button></span>'
     : null;
 }
-function entryLi(p, it, showName) {
+function dateBox(it, onDay) {
+  if (it.type === "weekly" && !onDay) return '<span class="datebox ' + it.kind + '"><span class="dw">JEDEN</span><span class="dd">' + DAYS[it.weekday] + '</span><span class="dm">↻ Woche</span></span>';
+  const d = parse(onDay || it.from);
+  return '<span class="datebox ' + it.kind + '"><span class="dw">' + DAYS[d.getDay()].toUpperCase() + '</span><span class="dd">' + d.getDate() + '</span><span class="dm">' + MONTHS[d.getMonth()] + "</span></span>";
+}
+function entryLi(p, it, showName, onDay) {
   const key = "del|" + p.id + "|" + it.id;
   let right = "";
   if (canManage(p.id)) right = confirmBox(key, "Wirklich löschen?", "Löschen") || '<button class="btn ghost danger" data-act="ask" data-key="' + esc(key) + '">Löschen</button>';
-  return '<li><span class="bar ' + it.kind + '"></span><div class="txt">' +
+  return "<li>" + dateBox(it, onDay) + '<div class="txt">' +
     '<div class="when">' + (showName ? esc(p.name) + " · " : "") + esc(describe(it)) + "</div>" +
-    '<div class="meta">' + (it.kind === "no" ? "Kann nicht" : "Lieber nicht") + ", " + esc(timeLabel(it)) + (it.note ? " · " + esc(it.note) : "") + "</div>" +
+    '<div class="meta"><span class="k-' + it.kind + '">' + (it.kind === "no" ? "Kann nicht" : "Lieber nicht") + "</span> · " + esc(timeLabel(it)) + (it.note ? " · " + esc(it.note) : "") + "</div>" +
     "</div>" + right + "</li>";
 }
 
@@ -595,21 +774,25 @@ function mineView() {
   const today = todayStr();
   const settings = '<button class="btn ghost" data-act="edit-name">Profil ändern</button>';
   if (S.own.plannerOnly) {
-    return '<div class="panel narrow"><h2>Du planst nur</h2><p class="hint">Du bist als Planer ohne eigene Termine eingetragen und erscheinst nicht in der Wochenübersicht.</p><div>' + settings + "</div></div>";
+    return '<div class="card narrow"><h2>Du planst nur</h2><p class="hint">Du bist als Planer ohne eigene Termine eingetragen und erscheinst nicht in der Wochenübersicht.</p><div>' + settings + "</div></div>";
   }
   const me = { id: S.uid, name: S.own.name };
-  const mine = itemsOf(S.own).filter(it => (it.type === "once" ? it.to : (it.until || "9999")) >= today)
-    .sort((a, b) => (a.type === b.type ? 0 : a.type === "weekly" ? -1 : 1) || a.from.localeCompare(b.from));
-  const msg = S.formMsg ? '<div class="msg' + (S.formMsg.err ? " err" : "") + '" role="status">' + esc(S.formMsg.text) + "</div>" : "";
+  const upcoming = itemsOf(S.own).filter(it => (it.type === "once" ? it.to : (it.until || "9999")) >= today);
+  const weekly = upcoming.filter(it => it.type === "weekly").sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
+  const once = upcoming.filter(it => it.type === "once").sort((a, b) => a.from.localeCompare(b.from));
+  const msg = S.formMsg && S.formMsg.err ? '<div class="msg err" role="alert">' + esc(S.formMsg.text) + "</div>" : "";
+  let list = "";
+  if (weekly.length) list += '<div class="sect">Jede Woche</div><ul class="list">' + weekly.map(it => entryLi(me, it, false)).join("") + "</ul>";
+  if (once.length) list += '<div class="sect">Einzelne Termine</div><ul class="list">' + once.map(it => entryLi(me, it, false)).join("") + "</ul>";
   return '<div class="cols">' +
-    '<div class="panel"><h2>Neuer Termin</h2>' + msg +
+    '<div class="card"><h2>Neuer Termin</h2>' + msg +
     '<form id="f" novalidate>' +
       '<div class="field"><span class="lbl">Was</span><div class="seg kind">' +
         '<input type="radio" name="kind" id="k-no" value="no" checked><label for="k-no">Kann nicht</label>' +
         '<input type="radio" name="kind" id="k-pref" value="pref"><label for="k-pref">Lieber nicht (Wunsch)</label></div></div>' +
       '<div class="field"><span class="lbl">Wie oft</span><div class="seg">' +
         '<input type="radio" name="type" id="t-once" value="once" checked><label for="t-once">Einmalig / Zeitraum</label>' +
-        '<input type="radio" name="type" id="t-weekly" value="weekly"><label for="t-weekly">Jede Woche (z. B. Schule, Uni, Training)</label></div></div>' +
+        '<input type="radio" name="type" id="t-weekly" value="weekly"><label for="t-weekly">Jede Woche</label></div></div>' +
       '<div class="row" id="onceRow">' +
         '<div class="field"><label for="from">Von</label><input type="date" id="from" value="' + today + '"></div>' +
         '<div class="field"><label for="to">Bis (optional)</label><input type="date" id="to"></div></div>' +
@@ -620,18 +803,18 @@ function mineView() {
         '<div class="field"><label for="until">Bis (optional)</label><input type="date" id="until"></div></div>' +
       '<div class="field"><span class="lbl">Uhrzeit</span><div class="seg">' +
         '<input type="radio" name="tm" id="tm-all" value="all" checked><label for="tm-all">Ganzer Tag</label>' +
-        '<input type="radio" name="tm" id="tm-am" value="am"><label for="tm-am">Vormittags (bis 13 Uhr)</label>' +
-        '<input type="radio" name="tm" id="tm-pm" value="pm"><label for="tm-pm">Nachmittags (ab 13 Uhr)</label>' +
+        '<input type="radio" name="tm" id="tm-am" value="am"><label for="tm-am">Vormittags</label>' +
+        '<input type="radio" name="tm" id="tm-pm" value="pm"><label for="tm-pm">Nachmittags</label>' +
         '<input type="radio" name="tm" id="tm-own" value="own"><label for="tm-own">Eigene Zeit</label></div></div>' +
       '<div class="row" id="ownRow" hidden>' +
         '<div class="field"><label for="st">Von</label><input type="time" id="st" step="900"></div>' +
         '<div class="field"><label for="en">Bis</label><input type="time" id="en" step="900"></div></div>' +
       '<div class="field"><label for="note">Grund (optional, sehen alle)</label><input type="text" id="note" maxlength="120" placeholder="z. B. Klausur, Urlaub, Berufsschule"></div>' +
+      '<div class="preview" id="pv"><span class="dot"></span><span id="pvt"></span></div>' +
       '<div><button class="btn primary" type="submit"' + (S.saving ? " disabled" : "") + ">Eintragen</button></div>" +
     "</form></div>" +
-    '<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h2>Deine kommenden Termine</h2>' + settings + "</div>" +
-      (mine.length ? '<ul class="list">' + mine.map(it => entryLi(me, it, false)).join("") + "</ul>"
-        : '<div class="empty"><strong>Noch nichts eingetragen</strong><span>Alles, was du links einträgst, landet hier und in der Wochenübersicht. Vergangene Termine verschwinden automatisch.</span></div>') +
+    '<div class="card"><div class="card-h"><h2>Deine Termine</h2>' + settings + "</div>" +
+      (list || '<div class="empty"><strong>Noch nichts eingetragen</strong><span>Alles, was du hier einträgst, erscheint sofort in der Wochenübersicht. Vergangene Termine verschwinden automatisch.</span></div>') +
     "</div></div>";
 }
 
@@ -641,32 +824,44 @@ function teamView() {
   const pend = all.filter(p => p.raw.approved !== true);
   const members = all.filter(p => p.raw.approved === true);
   const admins = new Set((S.roles && S.roles.admins) || []);
-  const msg = S.formMsg ? '<div class="msg' + (S.formMsg.err ? " err" : "") + '" role="status">' + esc(S.formMsg.text) + "</div>" : "";
-  let h = msg + '<div class="cols"><div class="panel"><h2>Wartet auf Freischaltung</h2>';
+  const msg = S.formMsg && S.formMsg.err ? '<div class="msg err" role="alert">' + esc(S.formMsg.text) + "</div>" : "";
+  let h = msg + '<div class="cols"><div class="card"><div class="card-h"><h2>Wartet auf Freischaltung</h2>' + (pend.length ? '<span class="tag" style="background:var(--no-soft);color:var(--no)">' + pend.length + " neu</span>" : "") + "</div>";
   if (!pend.length) h += '<p class="hint">Niemand wartet. Neue Kollegen registrieren sich selbst über den Link und erscheinen dann hier.</p>';
   else h += '<ul class="list">' + pend.map(p =>
-    '<li><span class="bar wait"></span><div class="txt"><div class="when">' + esc(p.name) + '</div><div class="meta">' + esc(p.role) + (p.raw.plannerOnly ? " · plant nur" : "") + "</div></div>" +
-    '<span class="actions">' + (confirmBox("reject|" + p.id, "Ablehnen und entfernen?", "Entfernen") ||
+    "<li>" + avatar(p.id, p.name) + '<div class="txt"><div class="when">' + esc(p.name) + '</div><div class="meta">' + esc(p.role) + (p.raw.plannerOnly ? " · plant nur" : "") + "</div></div>" +
+    '<span class="actions">' + (confirmBox("reject|" + p.id, "Ablehnen?", "Entfernen") ||
       '<button class="btn primary" data-act="approve" data-id="' + esc(p.id) + '">Freischalten</button><button class="btn ghost danger" data-act="ask" data-key="reject|' + esc(p.id) + '">Ablehnen</button>') + "</span></li>").join("") + "</ul>";
-  h += '</div><div class="panel"><h2>Team</h2><ul class="list">';
+  h += '</div><div class="card"><div class="card-h"><h2>Team</h2><span class="hint">' + members.length + " Personen</span></div><ul class=\"list\">";
   h += members.map(p => {
     const isA = admins.has(p.id), self = p.id === S.uid;
-    let act = confirmBox("remove|" + p.id, "Person mit allen Terminen entfernen?", "Entfernen");
+    let act = confirmBox("remove|" + p.id, "Mit allen Terminen entfernen?", "Entfernen");
     if (!act) {
       act = "";
-      if (!self) act += isA ? '<button class="btn ghost" data-act="unadmin" data-id="' + esc(p.id) + '">Planer-Rechte entfernen</button>'
+      if (!self) act += isA ? '<button class="btn ghost" data-act="unadmin" data-id="' + esc(p.id) + '">Planer-Rechte weg</button>'
                             : '<button class="btn ghost" data-act="admin" data-id="' + esc(p.id) + '">Zum Planer machen</button>';
       if (!self) act += '<button class="btn ghost danger" data-act="ask" data-key="remove|' + esc(p.id) + '">Entfernen</button>';
     }
-    return '<li><span class="bar person"></span><div class="txt"><div class="when">' + esc(p.name) + (isA ? '<span class="tag">Planer</span>' : "") + (self ? " (du)" : "") +
-      '</div><div class="meta">' + esc(p.role) + (p.raw.plannerOnly ? " · plant nur, keine eigenen Termine" : " · " + p.items.length + " Einträge") + "</div></div>" +
+    return "<li>" + avatar(p.id, p.name) + '<div class="txt"><div class="when">' + esc(p.name) + (isA ? '<span class="tag">Planer</span>' : "") + (self ? " (du)" : "") +
+      '</div><div class="meta">' + esc(p.role) + (p.raw.plannerOnly ? " · plant nur" : " · " + p.items.length + (p.items.length === 1 ? " Eintrag" : " Einträge")) + "</div></div>" +
       '<span class="actions">' + act + "</span></li>";
   }).join("");
-  h += "</ul><p class=\"hint\">Planer können Leute freischalten, Termine aller Personen löschen und weitere Planer ernennen.</p></div></div>";
+  h += '</ul><p class="hint">Planer können Leute freischalten, Termine aller Personen löschen und weitere Planer ernennen.</p></div></div>';
   return h;
 }
 
 /* ================= events ================= */
+function readForm(f) {
+  const kind = f.querySelector('input[name="kind"]:checked').value;
+  const type = f.querySelector('input[name="type"]:checked').value;
+  const tm = f.querySelector('input[name="tm"]:checked').value;
+  const it = { id: uid(), kind, type, from: "", to: "", until: "", weekday: 1, start: "", end: "", note: $("note").value.trim().slice(0, 120) };
+  if (type === "once") { it.from = $("from").value; it.to = $("to").value || it.from; }
+  else { it.weekday = Number($("wd").value); it.from = $("wfrom").value || todayStr(); it.to = it.from; it.until = $("until").value; }
+  if (tm === "am") it.end = "13:00";
+  else if (tm === "pm") it.start = "13:00";
+  else if (tm === "own") { it.start = $("st").value; it.end = $("en").value; }
+  return { it, tm };
+}
 function bind(root) {
   root.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b.dataset));
   const f = root.querySelector("#f");
@@ -675,8 +870,12 @@ function bind(root) {
       const weekly = f.querySelector('input[name="type"]:checked').value === "weekly";
       $("onceRow").hidden = weekly; $("weeklyRow").hidden = !weekly;
       $("ownRow").hidden = f.querySelector('input[name="tm"]:checked').value !== "own";
+      const { it, tm } = readForm(f);
+      const ok = it.from && !(tm === "own" && !it.start && !it.end);
+      $("pv").querySelector(".dot").className = "dot " + it.kind;
+      $("pvt").textContent = ok ? (it.kind === "no" ? "Kann nicht: " : "Lieber nicht: ") + describe(it) + ", " + timeLabel(it) + (it.note ? " (" + it.note + ")" : "") : "Bitte Datum und Uhrzeit wählen.";
     };
-    f.addEventListener("change", sync); sync();
+    f.addEventListener("change", sync); f.addEventListener("input", sync); sync();
     f.addEventListener("submit", e => { e.preventDefault(); addItem(f); });
   }
   const nf = root.querySelector("#nameform");
@@ -700,7 +899,7 @@ async function act(a, ds) {
     case "admin": await write(() => S.B.setAdmin(ds.id, true), "Ist jetzt Planer."); return;
     case "unadmin": await write(() => S.B.setAdmin(ds.id, false), "Planer-Rechte entfernt."); return;
     case "claim": await claim(); return;
-    case "demo-reset": S.B.reset(); S.formMsg = null; S.pendingAction = null; S.resetForm = true; break;
+    case "demo-reset": S.B.reset(); S.formMsg = null; S.pendingAction = null; S.resetForm = true; toast("Beispieldaten zurückgesetzt."); break;
     case "signout": await S.B.signOut(); return;
     case "mode-login": S.authMode = "login"; S.authMsg = null; break;
     case "mode-register": S.authMode = "register"; S.authMsg = null; break;
@@ -716,7 +915,7 @@ function errText(e) {
   return "Das hat nicht geklappt. Versuch es noch einmal.";
 }
 async function write(fn, okText) {
-  try { await fn(); S.formMsg = okText ? { text: okText } : null; return true; }
+  try { await fn(); S.formMsg = null; if (okText) toast(okText); return true; }
   catch (e) { console.error(e); S.formMsg = { err: true, text: errText(e) }; return false; }
   finally { S.pendingAction = null; render(); }
 }
@@ -734,7 +933,7 @@ async function doConfirmed(key) {
 
 async function claim() {
   const ok = await write(() => S.B.claimAdmin(S.uid), "Du bist jetzt Planer.");
-  if (ok && S.own && S.own.approved !== true) await write(() => S.B.setStaff(S.uid, staffBody(S.own, { approved: true })), "Du bist jetzt Planer.");
+  if (ok && S.own && S.own.approved !== true) await write(() => S.B.setStaff(S.uid, staffBody(S.own, { approved: true })), null);
 }
 
 async function saveProfile(name, role, plannerOnly) {
@@ -742,30 +941,20 @@ async function saveProfile(name, role, plannerOnly) {
   if (!name) { S.formMsg = { err: true, text: "Bitte gib deinen Namen ein." }; render(); return; }
   const d = S.own || {};
   const body = staffBody(d, { name, role: ROLES.includes(role) ? role : "Aushilfe", plannerOnly: !!plannerOnly, approved: S.own ? S.own.approved === true : isAdmin() });
-  const ok = await write(() => S.B.setStaff(S.uid, body), null);
+  const ok = await write(() => S.B.setStaff(S.uid, body), registered() ? "Gespeichert." : null);
   if (ok) { S.editingName = false; S.resetForm = true; render(); }
 }
 
 async function addItem(f) {
   if (S.saving) return;
-  const kind = f.querySelector('input[name="kind"]:checked').value;
-  const type = f.querySelector('input[name="type"]:checked').value;
-  const tm = f.querySelector('input[name="tm"]:checked').value;
-  const it = { id: uid(), kind, type, from: "", to: "", until: "", weekday: 1, start: "", end: "", note: $("note").value.trim().slice(0, 120) };
+  const { it, tm } = readForm(f);
   const bad = t => { S.formMsg = { err: true, text: t }; render(); };
-  if (type === "once") {
-    it.from = $("from").value; it.to = $("to").value || it.from;
+  if (it.type === "once") {
     if (!it.from) return bad("Bitte wähle ein Datum.");
     if (it.to < it.from) return bad("„Bis“ liegt vor „Von“. Bitte prüf die Daten.");
     if (it.to < todayStr()) return bad("Dieser Termin liegt in der Vergangenheit.");
-  } else {
-    it.weekday = Number($("wd").value); it.from = $("wfrom").value || todayStr(); it.to = it.from; it.until = $("until").value;
-    if (it.until && it.until < it.from) return bad("„Bis“ liegt vor „Ab“. Bitte prüf die Daten.");
-  }
-  if (tm === "am") it.end = "13:00";
-  else if (tm === "pm") it.start = "13:00";
-  else if (tm === "own") {
-    it.start = $("st").value; it.end = $("en").value;
+  } else if (it.until && it.until < it.from) return bad("„Bis“ liegt vor „Ab“. Bitte prüf die Daten.");
+  if (tm === "own") {
     if (!it.start && !it.end) return bad("Bitte gib mindestens eine Uhrzeit an.");
     if (it.start && it.end && it.end <= it.start) return bad("Die Endzeit muss nach der Startzeit liegen.");
   }
@@ -773,7 +962,7 @@ async function addItem(f) {
   const ok = await write(() => S.B.setStaff(S.uid, staffBody(S.own, { items: pruneList([...itemsOf(S.own), it]) })),
     "Eingetragen: " + describe(it) + ", " + timeLabel(it) + ".");
   S.saving = false;
-  if (ok) { S.resetForm = true; if (type === "once") S.week = mondayOf(parse(it.from)); }
+  if (ok) { S.resetForm = true; if (it.type === "once") S.week = mondayOf(parse(it.from)); }
   render();
 }
 
@@ -806,17 +995,19 @@ async function doAuth(mode) {
 }
 
 /* ================= boot ================= */
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => { S.tab = t.dataset.tab; S.formMsg = null; S.pendingAction = null; render(); });
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => { S.tab = t.dataset.tab; S.formMsg = null; S.pendingAction = null; render(); scrollTo({ top: 0 }); });
 
 function stopAll() { S.unsubs.forEach(u => { try { u(); } catch (e) {} }); S.unsubs = []; S.unAll = null; }
 function listenErr(e) { console.error(e); if (e && e.code === "permission-denied") return; S.status = "Die Verbindung ist abgebrochen. Lade die Seite neu."; S.statusWarn = true; render(); }
 
 function maybeWatchAll() {
   if (S.unAll || !approved()) return;
-  const un = S.B.watchAll(map => { S.staff = map; S.allLoaded = true; render(); }, e => {
+  const un = S.B.watchAll(map => { S.staff = map; S.allLoaded = true; S.allRetries = 0; render(); }, e => {
     // listener is dead: allow a fresh start on the next profile update (e.g. after approval)
     S.unsubs = S.unsubs.filter(u => u !== un);
     if (S.unAll === un) { S.unAll = null; S.allLoaded = false; }
+    // right after an approval or "Ich bin der Planer" the server may not know it yet: retry a few times
+    if (e && e.code === "permission-denied" && (S.allRetries = (S.allRetries || 0) + 1) <= 3) setTimeout(maybeWatchAll, 1500 * S.allRetries);
     listenErr(e);
   });
   S.unAll = un;
